@@ -1,0 +1,20 @@
+{
+  "test_name": "Atrio FLEET Devices Page Test",
+  "url": "http://localhost:3000/",
+  "steps": [
+    { "action": "click", "field": "tab_organization" },
+    { "action": "fill", "field": "username", "value": "amitkr003@gmail.com" },
+    { "action": "fill", "field": "password", "value": "Login1@3" },
+    { "action": "click", "field": "login_button" },
+    { "action": "click", "field": "nav_devices" }
+  ],
+  "validations": [
+    { "type": "url_contains", "expected": "/organization/devices" },
+    { "type": "text", "expected": "Devices" },
+    { "type": "text", "expected": "Hardware registered for this organization" },
+    { "type": "text", "expected": "Device registry" },
+    { "type": "text", "expected": "Register device" },
+    { "type": "text", "expected": "VIN contains" },
+    { "type": "text", "expected": "Serial contains" }
+  ]
+}

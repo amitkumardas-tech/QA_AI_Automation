@@ -1,0 +1,19 @@
+{
+  "test_name": "Atrio HOME Overview Page Test",
+  "url": "http://localhost:3000/",
+  "steps": [
+    { "action": "click", "field": "tab_organization" },
+    { "action": "fill", "field": "username", "value": "amitkr003@gmail.com" },
+    { "action": "fill", "field": "password", "value": "Login1@3" },
+    { "action": "click", "field": "login_button" },
+    { "action": "click", "field": "nav_overview" }
+  ],
+  "validations": [
+    { "type": "url_contains", "expected": "/organization" },
+    { "type": "text", "expected": "Your organization workspace and quick links" },
+    { "type": "text", "expected": "Recent configuration release activity" },
+    { "type": "text", "expected": "Tenant Admin" },
+    { "type": "text", "expected": "Signed in" },
+    { "type": "text", "expected": ["FLEET", "Product variants", "Devices", "Release feed"] }
+  ]
+}

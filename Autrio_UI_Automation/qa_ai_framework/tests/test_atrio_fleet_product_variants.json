@@ -1,0 +1,19 @@
+{
+  "test_name": "Atrio FLEET Product Variants Page Test",
+  "url": "http://localhost:3000/",
+  "steps": [
+    { "action": "click", "field": "tab_organization" },
+    { "action": "fill", "field": "username", "value": "amitkr003@gmail.com" },
+    { "action": "fill", "field": "password", "value": "Login1@3" },
+    { "action": "click", "field": "login_button" },
+    { "action": "click", "field": "nav_product_variants" }
+  ],
+  "validations": [
+    { "type": "url_contains", "expected": "/organization/product-variants" },
+    { "type": "text", "expected": "Product variants" },
+    { "type": "text", "expected": "Product lines for this organization" },
+    { "type": "text", "expected": "Stable code per variant" },
+    { "type": "text", "expected": "New variant" },
+    { "type": "text", "expected": "Catalog" }
+  ]
+}

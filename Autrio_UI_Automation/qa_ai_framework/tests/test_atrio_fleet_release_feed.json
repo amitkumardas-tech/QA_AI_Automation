@@ -1,0 +1,19 @@
+{
+  "test_name": "Atrio FLEET Release Feed Page Test",
+  "url": "http://localhost:3000/",
+  "steps": [
+    { "action": "click", "field": "tab_organization" },
+    { "action": "fill", "field": "username", "value": "amitkr003@gmail.com" },
+    { "action": "fill", "field": "password", "value": "Login1@3" },
+    { "action": "click", "field": "login_button" },
+    { "action": "click", "field": "nav_release_feed" }
+  ],
+  "validations": [
+    { "type": "url_contains", "expected": "/organization/configuration-release-feed" },
+    { "type": "text", "expected": "Release feed" },
+    { "type": "text", "expected": "Configuration release activity" },
+    { "type": "text", "expected": "Cross-variant configuration release events for your tenant" },
+    { "type": "text", "expected": "Activity feed" },
+    { "type": "text", "expected": "Refresh" }
+  ]
+}
