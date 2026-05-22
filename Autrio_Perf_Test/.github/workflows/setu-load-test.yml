@@ -1,0 +1,67 @@
+name: setu-load-test
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+jobs:
+  locust-bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: load-testing
+    env:
+      SETU_BASE_URL: ${{ vars.SETU_BASE_URL || 'http://localhost:8002' }}
+      SETU_BOOTSTRAP_PATH: /api/v1/bootstrap
+      AUTH_BASE_URL: ${{ vars.AUTH_BASE_URL || 'http://localhost:8000' }}
+      SETU_AUTH_PATH: /api/v1/auth/platform-login
+      SETU_ADMIN_EMAIL: ${{ vars.SETU_ADMIN_EMAIL || 'admin@drivestream.com' }}
+      SETU_ADMIN_PASSWORD: ${{ secrets.SETU_ADMIN_PASSWORD || 'password' }}
+      SETU_BOOTSTRAP_SECRET: ${{ secrets.SETU_BOOTSTRAP_SECRET || 'plain-text-secret' }}
+      LOCUST_USERS: "10"
+      LOCUST_SPAWN_RATE: "1"
+      LOCUST_RUN_TIME: "1m"
+      SLA_P95_MS: "300"
+      SLA_ERROR_RATE_PERCENT: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run headless Locust bootstrap test
+        run: |
+          mkdir -p reports
+          locust -f locustfile.py \
+            --headless \
+            -u "${LOCUST_USERS}" \
+            -r "${LOCUST_SPAWN_RATE}" \
+            --run-time "${LOCUST_RUN_TIME}" \
+            --host "${SETU_BASE_URL}" \
+            --csv reports/setu \
+            --csv-full-history \
+            --html reports/index.html
+
+      - name: Upload Locust reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: locust-reports
+          path: |
+            load-testing/reports/setu_stats.csv
+            load-testing/reports/setu_failures.csv
+            load-testing/reports/setu_stats_history.csv
+            load-testing/reports/index.html
+          if-no-files-found: warn

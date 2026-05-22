@@ -1,0 +1,22 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets and local runtime data
+.env
+.env.*
+!.env.example
+devices_pool.json
+device_bootstrap_state.json
+
+# Locust outputs
+reports/
+*.csv

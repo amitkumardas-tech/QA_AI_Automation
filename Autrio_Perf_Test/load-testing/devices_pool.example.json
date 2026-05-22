@@ -1,0 +1,7 @@
+[
+  {
+    "vin": "REPLACE_WITH_ONBOARDED_VIN",
+    "bootstrap_secret": "REPLACE_WITH_PROVISIONED_BOOTSTRAP_SECRET",
+    "device_id": "00000000-0000-0000-0000-000000000001"
+  }
+]

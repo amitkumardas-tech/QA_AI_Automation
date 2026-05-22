@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  locust-master:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: setu-locust-master
+    environment:
+      SETU_BASE_URL: ${SETU_BASE_URL:-http://host.docker.internal:8002}
+      SETU_BOOTSTRAP_PATH: ${SETU_BOOTSTRAP_PATH:-/api/v1/bootstrap}
+      AUTH_BASE_URL: ${AUTH_BASE_URL:-http://host.docker.internal:8000}
+      SETU_AUTH_PATH: ${SETU_AUTH_PATH:-/api/v1/auth/platform-login}
+      SETU_ADMIN_EMAIL: ${SETU_ADMIN_EMAIL:-admin@drivestream.com}
+      SETU_ADMIN_PASSWORD: ${SETU_ADMIN_PASSWORD:-password}
+      SETU_BOOTSTRAP_SECRET: ${SETU_BOOTSTRAP_SECRET:-plain-text-secret}
+      USE_DEVICE_POOL: ${USE_DEVICE_POOL:-false}
+      DEVICES_POOL_JSON: ${DEVICES_POOL_JSON:-devices_pool.json}
+      DEVICE_SECRETS_STATE_JSON: ${DEVICE_SECRETS_STATE_JSON:-device_bootstrap_state.json}
+      SETU_BOOTSTRAP_USE_AUTH: ${SETU_BOOTSTRAP_USE_AUTH:-false}
+      TENANT_AUTH_PATH: ${TENANT_AUTH_PATH:-/api/v1/auth/tenant-login}
+      TENANT_LOGIN_EMAIL: ${TENANT_LOGIN_EMAIL:-}
+      TENANT_LOGIN_PASSWORD: ${TENANT_LOGIN_PASSWORD:-}
+      TENANT_ID: ${TENANT_ID:-}
+      LOCUST_USERS: ${LOCUST_USERS:-10}
+      LOCUST_SPAWN_RATE: ${LOCUST_SPAWN_RATE:-1}
+      LOCUST_RUN_TIME: ${LOCUST_RUN_TIME:-1m}
+      SLA_P95_MS: ${SLA_P95_MS:-300}
+      SLA_ERROR_RATE_PERCENT: ${SLA_ERROR_RATE_PERCENT:-1}
+    volumes:
+      - ./reports:/load-testing/reports
+    ports:
+      - "8089:8089"
+    command:
+      - --master
+      - --host=${SETU_BASE_URL:-http://host.docker.internal:8002}
+      - --csv=reports/setu
+      - --csv-full-history
+      - --html=reports/index.html
+      - --headless
+      - -u
+      - ${LOCUST_USERS:-10}
+      - -r
+      - ${LOCUST_SPAWN_RATE:-1}
+      - --run-time
+      - ${LOCUST_RUN_TIME:-1m}
+
+  locust-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      SETU_BASE_URL: ${SETU_BASE_URL:-http://host.docker.internal:8002}
+      SETU_BOOTSTRAP_PATH: ${SETU_BOOTSTRAP_PATH:-/api/v1/bootstrap}
+      AUTH_BASE_URL: ${AUTH_BASE_URL:-http://host.docker.internal:8000}
+      SETU_AUTH_PATH: ${SETU_AUTH_PATH:-/api/v1/auth/platform-login}
+      SETU_ADMIN_EMAIL: ${SETU_ADMIN_EMAIL:-admin@drivestream.com}
+      SETU_ADMIN_PASSWORD: ${SETU_ADMIN_PASSWORD:-password}
+      SETU_BOOTSTRAP_SECRET: ${SETU_BOOTSTRAP_SECRET:-plain-text-secret}
+      USE_DEVICE_POOL: ${USE_DEVICE_POOL:-false}
+      DEVICES_POOL_JSON: ${DEVICES_POOL_JSON:-devices_pool.json}
+      DEVICE_SECRETS_STATE_JSON: ${DEVICE_SECRETS_STATE_JSON:-device_bootstrap_state.json}
+      SETU_BOOTSTRAP_USE_AUTH: ${SETU_BOOTSTRAP_USE_AUTH:-false}
+      TENANT_AUTH_PATH: ${TENANT_AUTH_PATH:-/api/v1/auth/tenant-login}
+      TENANT_LOGIN_EMAIL: ${TENANT_LOGIN_EMAIL:-}
+      TENANT_LOGIN_PASSWORD: ${TENANT_LOGIN_PASSWORD:-}
+      TENANT_ID: ${TENANT_ID:-}
+      LOCUST_USERS: ${LOCUST_USERS:-10}
+      LOCUST_SPAWN_RATE: ${LOCUST_SPAWN_RATE:-1}
+      LOCUST_RUN_TIME: ${LOCUST_RUN_TIME:-1m}
+      SLA_P95_MS: ${SLA_P95_MS:-300}
+      SLA_ERROR_RATE_PERCENT: ${SLA_ERROR_RATE_PERCENT:-1}
+    command:
+      - --worker
+      - --master-host=locust-master
+    depends_on:
+      - locust-master
+    deploy:
+      replicas: 1
